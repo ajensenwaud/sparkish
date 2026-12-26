@@ -48,6 +48,38 @@ final class LockedBuffer: @unchecked Sendable {
     }
 }
 
+/// Passes everything written to a pipe to `consume`, in order and one chunk at a time.
+///
+/// Reading and consuming happen under one lock. Otherwise a callback still holding the last chunk could
+/// deliver it after `finish` had returned, and the end of a command's output would be lost.
+private final class PipeReader: @unchecked Sendable {
+    private let lock = NSLock()
+    private let handle: FileHandle
+    private let consume: @Sendable (Data) -> Void
+
+    init(_ pipe: Pipe, consume: @escaping @Sendable (Data) -> Void) {
+        handle = pipe.fileHandleForReading
+        self.consume = consume
+        handle.readabilityHandler = { [self] handle in
+            lock.withLock {
+                let chunk = handle.availableData
+                if chunk.isEmpty {
+                    // End of output. The callback would otherwise fire non-stop until the process is reaped.
+                    handle.readabilityHandler = nil
+                } else {
+                    consume(chunk)
+                }
+            }
+        }
+    }
+
+    /// Call once the process has exited: consumes whatever is left. Nothing is delivered afterwards.
+    func finish() {
+        handle.readabilityHandler = nil
+        lock.withLock { consume(handle.readDataToEndOfFile()) }
+    }
+}
+
 /// Launches local processes (chiefly `/usr/bin/ssh`) with async completion or line streaming.
 public enum ProcessRunner {
     /// Runs `executable` to completion, optionally feeding `input` to stdin.
@@ -66,24 +98,15 @@ public enum ProcessRunner {
         process.standardInput = inPipe
 
         let out = LockedBuffer(), err = LockedBuffer()
-        outPipe.fileHandleForReading.readabilityHandler = { handle in
-            let chunk = handle.availableData
-            if !chunk.isEmpty { out.append(chunk) }
-        }
-        errPipe.fileHandleForReading.readabilityHandler = { handle in
-            let chunk = handle.availableData
-            if !chunk.isEmpty { err.append(chunk) }
-        }
+        let outReader = PipeReader(outPipe) { out.append($0) }
+        let errReader = PipeReader(errPipe) { err.append($0) }
 
         let timedOut = TimeoutFlag()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<CommandResult, Error>) in
                 process.terminationHandler = { proc in
-                    outPipe.fileHandleForReading.readabilityHandler = nil
-                    errPipe.fileHandleForReading.readabilityHandler = nil
-                    // Drain whatever remained after the last readability callback.
-                    out.append(outPipe.fileHandleForReading.readDataToEndOfFile())
-                    err.append(errPipe.fileHandleForReading.readDataToEndOfFile())
+                    outReader.finish()
+                    errReader.finish()
                     if timedOut.isSet, let timeout {
                         continuation.resume(throwing: CommandError.timedOut(seconds: timeout))
                         return
@@ -144,22 +167,15 @@ public enum ProcessRunner {
             let splitter = LineSplitter { continuation.yield($0) }
             let errSplitter = LineSplitter { line in if mergeStderr { continuation.yield(line) } }
             let errTail = LockedBuffer()
-            outPipe.fileHandleForReading.readabilityHandler = { handle in
-                splitter.feed(handle.availableData)
-            }
-            errPipe.fileHandleForReading.readabilityHandler = { handle in
-                let chunk = handle.availableData
+            let outReader = PipeReader(outPipe) { splitter.feed($0) }
+            let errReader = PipeReader(errPipe) { chunk in
                 errTail.append(chunk)
                 errSplitter.feed(chunk)
             }
             process.terminationHandler = { proc in
-                outPipe.fileHandleForReading.readabilityHandler = nil
-                errPipe.fileHandleForReading.readabilityHandler = nil
-                splitter.feed(outPipe.fileHandleForReading.readDataToEndOfFile())
+                outReader.finish()
                 splitter.flush()
-                let rest = errPipe.fileHandleForReading.readDataToEndOfFile()
-                errTail.append(rest)
-                errSplitter.feed(rest)
+                errReader.finish()
                 errSplitter.flush()
                 if proc.terminationReason == .uncaughtSignal || proc.terminationStatus == 0 {
                     continuation.finish()

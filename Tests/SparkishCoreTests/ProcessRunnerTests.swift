@@ -27,6 +27,25 @@ import Testing
         #expect(lines == ["a", "bc", "d"])
     }
 
+    /// Output written just before exit used to be lost when the exit was handled first.
+    @Test func keepsOutputWrittenJustBeforeExit() async throws {
+        let script = "printf 'a\\nb\\n'; printf 'c\\nd'"
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for _ in 0..<16 {
+                group.addTask {
+                    for _ in 0..<25 {
+                        var lines: [String] = []
+                        for try await line in ProcessRunner.lines("/bin/sh", arguments: ["-c", script]) { lines.append(line) }
+                        #expect(lines == ["a", "b", "c", "d"])
+                        let result = try await ProcessRunner.run("/bin/sh", arguments: ["-c", script])
+                        #expect(result.stdout == "a\nb\nc\nd")
+                    }
+                }
+            }
+            try await group.waitForAll()
+        }
+    }
+
     @Test func streamFailsWithStderrOnNonZeroExit() async {
         await #expect(throws: CommandError.self) {
             for try await _ in ProcessRunner.lines("/bin/sh", arguments: ["-c", "echo out; echo boom >&2; exit 2"]) {}
