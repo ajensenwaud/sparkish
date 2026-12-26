@@ -1,6 +1,6 @@
 # Sparkish
 
-A native Mac app for watching, tuning and benchmarking NVIDIA DGX Spark machines over SSH.
+A native Mac app for watching, tuning, and benchmarking NVIDIA DGX Spark machines over SSH.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
@@ -68,6 +68,6 @@ The tuning recommendations come from the community research collected by [0xWhit
 
 ## Licence
 
-[BSD 3-Clause](LICENSE). Made by [@ajensenwaud](https://github.com/ajensenwaud) ([@andersjw_](https://x.com/andersjw_) on X).
+Sparkish is licensed according to [BSD 3-Clause](LICENSE). Made by Anders Jensen-Waud - [@ajensenwaud](https://github.com/ajensenwaud) ([@andersjw_](https://x.com/andersjw_) on X).
 
 Sparkish is an independent project, not affiliated with or endorsed by NVIDIA. NVIDIA and DGX Spark are trademarks of NVIDIA Corporation.
