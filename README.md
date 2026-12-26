@@ -27,7 +27,11 @@ Nothing is installed on a Spark just to monitor it.
 
 ## Install
 
-There is no signed download yet. Build it yourself with Xcode 16 or later:
+1. Download the disk image from [Releases](https://github.com/ajensenwaud/sparkish/releases/latest) and drag Sparkish to Applications.
+2. Open it. macOS will block it the first time, because this release is not yet signed with an Apple developer certificate.
+3. If you are happy to trust it, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+
+Or build it yourself with Xcode 16 or later:
 
 ```sh
 git clone https://github.com/ajensenwaud/sparkish.git
