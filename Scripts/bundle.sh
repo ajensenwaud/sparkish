@@ -43,7 +43,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSHumanReadableCopyright</key><string>Copyright © 2026 ajensenwaud. BSD 3-Clause License.</string>
+    <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Anders Jensen-Waud. BSD 3-Clause License.</string>
     <key>NSLocalNetworkUsageDescription</key><string>Sparkish connects over SSH to the Sparks you add on your network.</string>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
