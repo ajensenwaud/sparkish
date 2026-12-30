@@ -37,6 +37,12 @@ struct SettingsView: View {
 }
 
 struct AboutView: View {
+    private static let repository = URL(string: "https://github.com/ajensenwaud/sparkish")!
+
+    /// Copied into the app by Scripts/bundle.sh; nil when run as a bare SwiftPM executable.
+    private static let licence = Bundle.main.url(forResource: "LICENSE", withExtension: nil)
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+
     var body: some View {
         VStack(spacing: 14) {
             ZStack {
@@ -58,12 +64,15 @@ struct AboutView: View {
             Text("Monitoring and management for NVIDIA DGX Spark machines.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Link("View Sparkish on GitHub", destination: Self.repository)
 
             Divider().padding(.horizontal, 30)
 
             VStack(spacing: 8) {
-                Text("Created by")
+                Text("Credits")
                     .font(.headline)
+                Text("Created by Anders Jensen-Waud")
                 HStack(spacing: 16) {
                     Link(destination: URL(string: "https://github.com/ajensenwaud")!) {
                         Label("GitHub @ajensenwaud", systemImage: "chevron.left.forwardslash.chevron.right")
@@ -71,6 +80,31 @@ struct AboutView: View {
                     Link(destination: URL(string: "https://x.com/andersjw_")!) {
                         Label("X @andersjw_", systemImage: "at")
                     }
+                }
+                Text("Tuning recommendations from [Local AI System Optimiser](https://github.com/0xWhiteMage/local-ai-system-optimiser) by 0xWhiteMage.")
+                    .font(.callout)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Divider().padding(.horizontal, 30)
+
+            VStack(spacing: 8) {
+                Text("Licence")
+                    .font(.headline)
+                if let licence = Self.licence {
+                    ScrollView {
+                        Text(licence)
+                            .font(.caption)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(8)
+                    }
+                    .frame(height: 130)
+                    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+                } else {
+                    Link("BSD 3-Clause License", destination: Self.repository.appending(path: "blob/main/LICENSE"))
                 }
             }
         }
