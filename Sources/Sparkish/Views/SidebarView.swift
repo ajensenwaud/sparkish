@@ -39,6 +39,7 @@ struct SidebarView: View {
             }
 
             Section("Tools") {
+                Label("Processes", systemImage: "list.bullet.indent").tag(SidebarItem.processes)
                 Label("Benchmarks", systemImage: "speedometer").tag(SidebarItem.benchmarks)
                 Label("System Management", systemImage: "slider.horizontal.3").tag(SidebarItem.management)
                 Label("QSFP / CX-7", systemImage: "cable.connector").tag(SidebarItem.network)

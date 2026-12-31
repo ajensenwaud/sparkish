@@ -13,6 +13,7 @@ enum SettingsKey {
 enum SidebarItem: Hashable {
     case overview
     case node(UUID)
+    case processes
     case benchmarks
     case management
     case network
@@ -23,6 +24,7 @@ enum SidebarItem: Hashable {
         switch self {
         case .overview: "overview"
         case let .node(id): "node:\(id.uuidString)"
+        case .processes: "processes"
         case .benchmarks: "benchmarks"
         case .management: "management"
         case .network: "network"
@@ -33,6 +35,7 @@ enum SidebarItem: Hashable {
     init?(key: String) {
         switch key {
         case "overview": self = .overview
+        case "processes": self = .processes
         case "benchmarks": self = .benchmarks
         case "management": self = .management
         case "network": self = .network

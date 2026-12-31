@@ -41,6 +41,8 @@ struct ContentView: View {
             } else {
                 ContentUnavailableView("No Spark selected", systemImage: "server.rack")
             }
+        case .processes:
+            ProcessesView()
         case .benchmarks:
             BenchmarksView()
         case .management:

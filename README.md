@@ -11,6 +11,7 @@ A native Mac app for watching, tuning, and benchmarking NVIDIA DGX Spark machine
 
 - **Shows your fleet live.** Each Spark is drawn in 3D and lit by its own GPU load, temperature, memory and power. Paired Sparks are joined by their QSFP traffic.
 - **Charts everything.** CPU, GPU, unified memory, temperatures, storage, network and ConnectX-7, with history kept in SQLite on your Mac.
+- **Shows live processes.** An `htop`-style list with sorting, a filter and a tree view. Open any process for its CPU, memory, disk and threads in real time. Nothing is recorded.
 - **Benchmarks models.** Time to first token, prefill and decode speed at different context sizes, GSM8K and MMLU-Pro quality, and the same test across every Spark at once.
 - **Tests and tunes QSFP links.** Topology, connectivity checks, TCP and RDMA speed tests, and recommended settings you can revert.
 - **Tunes the system.** Nine optional tweaks with a dry run, recorded original values and a reset. Failed steps roll back.

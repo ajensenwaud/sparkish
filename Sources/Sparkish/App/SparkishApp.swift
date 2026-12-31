@@ -96,6 +96,7 @@ private struct NodeCommands: Commands {
                     .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
             }
             Divider()
+            Button("Processes") { model.selection = .processes }
             Button("Benchmarks") { model.selection = .benchmarks }
             Button("System Management") { model.selection = .management }
             Button("QSFP / CX-7") { model.selection = .network }
