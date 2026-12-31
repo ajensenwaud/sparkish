@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds, signs, notarises and packages a release as build/Sparkish-<version>.dmg.
 #
-#   VERSION=1.0.0 \
+#   VERSION=1.0.1 \
 #   SIGN_IDENTITY="Developer ID Application: Name (TEAMID)" \
 #   NOTARY_PROFILE=sparkish \
 #   Scripts/release.sh
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-export VERSION="${VERSION:-1.0.0}"
+export VERSION="${VERSION:-1.0.1}"
 DMG="$ROOT/build/Sparkish-$VERSION.dmg"
 
 if [ "${ALLOW_UNSIGNED:-0}" != 1 ]; then

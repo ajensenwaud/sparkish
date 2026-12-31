@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Builds build/Sparkish.app: Scripts/bundle.sh [debug|release]
-#   VERSION=1.0.0        version shown in the app
+#   VERSION=1.0.1        version shown in the app
 #   SIGN_IDENTITY="…"    "Developer ID Application: …"; defaults to an ad-hoc signature for local use
 set -euo pipefail
 
 CONFIG="${1:-release}"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0.1}"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT/build/Sparkish.app"
